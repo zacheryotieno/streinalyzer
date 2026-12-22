@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streinalyzer</title>
+<meta name="description" content="Interactive two-dimensional stress analysis with Mohr's circle and a rotated stress element, and strain rosette analysis for rectangular and delta gauges.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cg fill='none' stroke-width='3.4'%3E%3Ccircle cx='16' cy='16' r='13' stroke='%23a21ae0'/%3E%3Ccircle cx='16' cy='16' r='9.6' stroke='%23ffd21a'/%3E%3Ccircle cx='16' cy='16' r='6.2' stroke='%231d7dff'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1 aria-label="Streinalyzer"><span class="one">St</span><span class="rein"><span class="two">re</span><span class="one">in</span></span><span class="three">alyzer</span></h1>
+    <p>Plane stress and strain rosette analysis</p>
+  </div>
+  <canvas id="plate" class="plate" role="img" aria-label="Photoelastic fringes in a plate with a small hole, and arrows for the principal stresses applied to it"></canvas>
+  <nav aria-label="Sections">
+    <a href="#stress">Plane stress</a>
+    <a href="#rosette">Strain rosette</a>
+    <a href="#validation">Validation</a>
+  </nav>
+  <div class="caption">
+    <p id="plate-caption">The current stresses on a plate with a hole, seen in a polariscope. The arrows are the principal stresses.</p>
+    <p id="plate-reading" hidden></p>
+    <p class="scale"><span><i>σ</i><sub>1</sub> − <i>σ</i><sub>2</sub></span> <span>0</span><span id="scale-bar"></span><span id="scale-end"></span></p>
+    <button type="button" id="field" title="The light field is easier to read on a projector">Light field</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Part 1: two-dimensional stress analysis -->
+  <section id="view-stress" class="view">
+    <div class="bench">
+      <form id="stress-form" class="inputs">
+        <h2>Stress state</h2>
+        <div class="fields">
+          <label class="field" for="sx"><span>Normal stress <i>σ</i><sub><i>x</i></sub></span>
+            <span class="entry"><input id="sx" type="number" step="any" value="90" data-name="the normal stress σx"><span>MPa</span></span></label>
+          <label class="field" for="sy"><span>Normal stress <i>σ</i><sub><i>y</i></sub></span>
+            <span class="entry"><input id="sy" type="number" step="any" value="-30" data-name="the normal stress σy"><span>MPa</span></span></label>
+          <label class="field" for="txy"><span>Shear stress <i>τ</i><sub><i>xy</i></sub></span>
+            <span class="entry"><input id="txy" type="number" step="any" value="45" data-name="the shear stress τxy"><span>MPa</span></span></label>
+          <label class="field" for="theta"><span>Plane angle <i>θ</i></span>
+            <span class="entry"><input id="theta" type="number" step="any" value="30" data-name="the plane angle θ"><span>deg</span></span></label>
+        </div>
+        <input id="theta-slider" type="range" min="-180" max="180" step="1" value="30" aria-label="Plane angle in degrees">
+        <p class="error" id="stress-error" role="alert"></p>
+        <fieldset class="jumps">
+          <legend>Turn the plane to</legend>
+          <button type="button" id="to-principal">Principal</button>
+          <button type="button" id="to-shear">Max shear</button>
+          <button type="button" id="to-x"><i>x</i> face</button>
+          <button type="button" id="spin" aria-pressed="false">Spin</button>
+        </fieldset>
+        <p class="hint">Tension is positive. <i>θ</i> runs anticlockwise from the <i>x</i> axis to the plane’s outward normal <i>x′</i>.</p>
+        <button type="reset" class="plain">Reset to the example</button>
+      </form>
+
+      <figure>
+        <h2>Mohr’s circle</h2>
+        <div class="stage"><svg id="mohr" role="img" aria-label="Mohr's circle of stress"></svg><div class="grab"></div></div>
+        <figcaption><b class="chip">P</b> is the selected plane. <span class="screen">Drag it round the circle.</span> Each ring has the colour of its shear stress.
+          <label class="check"><input id="shear-up" type="checkbox"> Plot positive shear upward</label></figcaption>
+      </figure>
+
+      <figure>
+        <h2>Rotated stress element</h2>
+        <div class="stage"><svg id="element" role="img" aria-label="Stress element turned to the selected plane"></svg><div class="grab"></div></div>
+        <figcaption><span class="screen">Drag <b class="chip"><i>x′</i></b> round the ring to turn the element.</span> The bold face is plane P. Bold marks on the ring show the principal directions. Stresses in MPa.</figcaption>
+      </figure>
+
+      <div class="results" id="stress-results"></div>
+    </div>
+
+    <div class="below">
+      <section>
+        <div class="heading"><h2>Working</h2><button type="button" class="plain print">Print or save as PDF</button></div>
+        <ol class="working" id="stress-working"></ol>
+      </section>
+      <section>
+        <h2>Sign conventions</h2>
+        <svg id="convention" role="img" aria-label="Positive directions of the stresses and of the plane angle"></svg>
+        <ul>
+          <li>All stresses in the left figure are drawn in their positive sense. Tension is positive and compression is negative.</li>
+          <li><i>τ</i><sub><i>xy</i></sub> is positive when it acts in +<i>y</i> on the face whose outward normal is +<i>x</i>.</li>
+          <li>The selected plane is the thick line. Its position is given by the angle <i>θ</i> of its normal <i>x′</i>, so the plane itself lies at <i>θ</i> + 90°.</li>
+          <li>With positive shear plotted downward, a turn of 2<i>θ</i> on the circle has the same sense as the turn <i>θ</i> of the element. Plotted upward, the sense on the circle reverses.</li>
+          <li>The state is plane stress: no stress acts on the faces parallel to the page.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- Part 2: strain rosette analysis -->
+  <section id="view-rosette" class="view">
+    <div class="bench">
+      <form id="rosette-form" class="inputs">
+        <h2>Gauge readings</h2>
+        <fieldset class="choice">
+          <legend>Rosette type</legend>
+          <label><input type="radio" name="type" value="rectangular" checked><span>Rectangular<small>0°, 45°, 90°</small></span></label>
+          <label><input type="radio" name="type" value="delta"><span>Delta<small>0°, 60°, 120°</small></span></label>
+        </fieldset>
+        <div class="fields">
+          <label class="field" for="ea"><span>Gauge a at <span id="angle-a">0°</span></span>
+            <span class="entry"><input id="ea" type="number" step="any" value="520" data-name="the strain of gauge a"><span>µε</span></span></label>
+          <label class="field" for="eb"><span>Gauge b at <span id="angle-b">45°</span></span>
+            <span class="entry"><input id="eb" type="number" step="any" value="310" data-name="the strain of gauge b"><span>µε</span></span></label>
+          <label class="field" for="ec"><span>Gauge c at <span id="angle-c">90°</span></span>
+            <span class="entry"><input id="ec" type="number" step="any" value="-200" data-name="the strain of gauge c"><span>µε</span></span></label>
+          <label class="field" for="E"><span>Young’s modulus <i>E</i></span>
+            <span class="entry"><input id="E" type="number" step="any" min="0" value="200" data-name="Young’s modulus"><span>GPa</span></span></label>
+          <label class="field" for="nu"><span>Poisson’s ratio <i>ν</i></span>
+            <span class="entry"><input id="nu" type="number" step="any" value="0.3" data-name="Poisson’s ratio"><span></span></span></label>
+        </div>
+        <p class="error" id="rosette-error" role="alert"></p>
+        <fieldset class="jumps">
+          <legend>Typical material</legend>
+          <button type="button" data-modulus="200" data-poisson="0.3">Steel</button>
+          <button type="button" data-modulus="70" data-poisson="0.33">Aluminium</button>
+        </fieldset>
+        <button type="reset" class="plain">Reset to the example</button>
+      </form>
+
+      <figure>
+        <h2>Rosette and principal strain axes</h2>
+        <svg id="rosette-figure" role="img" aria-label="Strain rosette with the principal strain directions"></svg>
+        <figcaption>The dashed circle becomes the ellipse under load, with the strain drawn <span id="magnify"></span> times larger. Arrowheads point outward for extension.</figcaption>
+      </figure>
+
+      <figure>
+        <h2>Mohr’s circle of strain</h2>
+        <svg id="strain-circle" role="img" aria-label="Mohr's circle of strain"></svg>
+        <figcaption>Each gauge sits at twice its angle from gauge a. The vertical axis is <i>γ</i>/2, half the engineering shear strain.</figcaption>
+      </figure>
+
+      <div class="results" id="rosette-results"></div>
+    </div>
+
+    <div class="below">
+      <section>
+        <div class="heading"><h2>Working</h2><button type="button" class="plain print">Print or save as PDF</button></div>
+        <ol class="working" id="rosette-working"></ol>
+      </section>
+      <section>
+        <h2>Conventions and assumptions</h2>
+        <ul>
+          <li>Extension is positive. Strains are in microstrain: 1 µε = 10<sup>−6</sup>.</li>
+          <li>Angles run anticlockwise from gauge a, which lies along the <i>x</i> axis.</li>
+          <li><i>γ</i><sub><i>xy</i></sub> is the engineering shear strain. It is positive when the right angle between +<i>x</i> and +<i>y</i> closes.</li>
+          <li>The material is homogeneous, isotropic and linear elastic, so the principal axes of stress and strain coincide.</li>
+          <li>The gauged surface is free, so the state is plane stress. Strains are small, and taken as uniform under the whole rosette.</li>
+          <li>Readings are taken as already corrected for temperature and transverse sensitivity.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- Part 3: validation -->
+  <section id="view-validation" class="view">
+    <div class="heading"><h2>Hand calculations against the application</h2><button type="button" class="plain print">Print or save as PDF</button></div>
+    <p class="lead" id="validation-summary"></p>
+    <p>The hand values are typed into the code as constants. The application values are worked out now, in your browser, by the same functions that serve the other two tabs. The hand working uses a different method from the code, so an error in one would show up as a difference.</p>
+    <div id="cases"></div>
+  </section>
+
+</main>
+
+<!-- Creator credit. The page works without this section, so it can be deleted on its own. -->
+<section class="creator" aria-label="Creator">
+  <div class="portrait" aria-hidden="true"><canvas class="plate"></canvas><span>RZO</span></div>
+  <p>Streinalyzer was created by <span class="name">Reinhard Z. Otieno</span>.</p>
+</section>
+
+<script src="js/mechanics.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/format.js"></script>
+<script src="js/fringes.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
