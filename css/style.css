@@ -1,0 +1,461 @@
+/* The page is set up like a dark-field polariscope: a black field, white lines, and colour
+   only in the name and where there is stress. The light field reverses it for projectors
+   and printing. */
+
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-latin.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-greek.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0370-03FF;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text-greek-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0370-03FF;
+}
+
+@font-face {
+  font-family: "DynaPuff";
+  src: url("../fonts/dynapuff-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/* ---------- Colours ---------- */
+
+:root {
+  color-scheme: dark;
+  --field: #000000;
+  --ink: #ffffff;
+  --soft: #b6b6b6;
+  --edge: #6e6e6e;
+  --line: #333333;
+  --grid: #3a3a3a;
+  --grid-fine: #1d1d1d;
+  --box: #161616;
+  --error: #ff9d94;
+  --name-one: #ffd60a;
+  --name-two: #ff3d9a;
+  --name-three: #38c6ff;
+  --name-tip: #9b5cff;
+}
+:root[data-field="light"] {
+  color-scheme: light;
+  --field: #ffffff;
+  --ink: #000000;
+  --soft: #545454;
+  --edge: #8a8a8a;
+  --line: #d0d0d0;
+  --grid: #cfcfcf;
+  --grid-fine: #ededed;
+  --box: #f4f4f4;
+  --error: #b3261e;
+  --name-one: #dc7300;
+  --name-two: #e0107a;
+  --name-three: #0a6cff;
+  --name-tip: #5b16e0;
+}
+
+/* ---------- Page ---------- */
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+  --gutter: max(24px, calc((100vw - 1340px) / 2));
+  margin: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: 17px/1.45 "Sofia Sans", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+i { font-family: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; font-weight: 500; }
+sub, sup { font-size: 0.72em; line-height: 0; }
+sub { margin-right: 0.12em; }
+h1, h2, h3, p, dl, dd, ol, ul, figure, fieldset, legend { margin: 0; padding: 0; }
+h2 { font-size: 20px; font-weight: 600; line-height: 1.2; }
+h3 { font-size: 17px; font-weight: 600; line-height: 1.25; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+main { padding: 26px var(--gutter) 48px; }
+
+/* ---------- Header with the photoelastic picture ---------- */
+
+header {
+  display: grid;
+  grid-template: "title plate" auto "nav caption" auto / minmax(0, 1fr) minmax(0, 1.5fr);
+  border-bottom: 1px solid var(--line);
+}
+.brand { grid-area: title; align-self: center; padding: 20px 12px 18px var(--gutter); }
+.brand p { margin-top: 0.5em; font-size: clamp(18px, 1.6vw, 23px); font-weight: 400; line-height: 1.2; }
+
+/* The name. The letters of "rein" are dipped in one colour. Each is filled with a gradient that
+   has a hard edge: the tip colour below, the letter's own colour above. The font reaches 0.235em
+   below the line the letters stand on, so an edge at 0.365em makes the tips 0.13em tall. Beyond
+   the letters it is transparent, because the ends of a gradient can print as thin lines. */
+h1 { font: 700 clamp(56px, 5.6vw, 88px)/1.05 "DynaPuff", "Sofia Sans", sans-serif; white-space: nowrap; }
+.one { color: var(--name-one); }
+.two { color: var(--name-two); }
+.three { color: var(--name-three); }
+.rein { font-stretch: 100%; animation: strain 1.6s cubic-bezier(0.2, 1.3, 0.4, 1); transition: font-stretch 0.35s; }
+.rein span {
+  background: linear-gradient(to top, transparent 0.15em, var(--name-tip) 0 0.365em, currentcolor 0 1.05em, transparent 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+h1:hover .rein { font-stretch: 75%; }
+@keyframes strain { from { font-stretch: 75%; } }
+#plate {
+  grid-area: plate;
+  display: block;
+  cursor: crosshair;
+  width: 100%;
+  height: clamp(160px, 27vh, 260px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%);
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+nav { grid-area: nav; display: flex; align-items: flex-end; gap: 28px; padding-left: var(--gutter); }
+nav a { padding: 11px 0 10px; border-bottom: 3px solid transparent; color: var(--soft); font-size: 18px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { border-color: var(--ink); color: var(--ink); }
+.caption { grid-area: caption; display: flex; align-items: center; justify-content: flex-end; gap: 10px 22px; padding: 9px var(--gutter) 9px 20px; color: var(--soft); font-size: 15px; line-height: 1.3; }
+#plate-caption, #plate-reading { flex: 1 1 200px; min-height: 2.6em; display: flex; align-items: center; justify-content: flex-end; text-align: right; }
+#plate-reading { display: block; min-height: 0; color: var(--ink); font-size: 17px; }
+.scale { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#scale-bar { width: 120px; height: 12px; }
+.caption button { flex: none; }
+
+/* ---------- Bench: inputs beside two figures, results below ---------- */
+
+.bench { display: grid; grid-template-columns: 286px minmax(0, 1fr) minmax(0, 1fr); gap: 0 38px; }
+.bench > figure { display: flex; flex-direction: column; }
+.bench svg { display: block; width: 100%; height: clamp(370px, 34vw, 450px); }
+.bench h2 + svg, .stage { margin-block: 8px 6px; }
+.stage { position: relative; }
+figcaption { color: var(--soft); font-size: 15px; line-height: 1.4; }
+.chip { display: inline-block; min-width: 21px; padding: 0 5px; border-radius: 11px; background: var(--ink); color: var(--field); font-size: 14px; line-height: 21px; text-align: center; }
+.check { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+
+.results { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; border-block: 1px solid var(--line); }
+.results > section { padding: 16px 18px 18px; border-left: 1px solid var(--line); }
+.results > section:first-child { padding-left: 0; border-left: 0; }
+.results h3 { color: var(--soft); font-weight: 500; }
+.results dl { display: grid; gap: 1px; margin-top: 5px; }
+.results dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: baseline; }
+.results dt { font-size: 21px; }
+.results b { font-size: 31px; font-weight: 300; line-height: 1.25; letter-spacing: -0.01em; }
+.results dd span { color: var(--soft); font-size: 15px; white-space: nowrap; }
+.results p { margin-top: 6px; color: var(--soft); font-size: 15px; line-height: 1.4; }
+.results button { margin-top: 10px; }
+
+/* ---------- Inputs ---------- */
+
+.inputs { display: flex; flex-direction: column; gap: 11px; }
+.fields { display: grid; gap: 8px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) 124px; align-items: center; gap: 8px; line-height: 1.2; }
+.entry { display: flex; align-items: center; border: 1px solid var(--edge); border-radius: 3px; background: var(--box); }
+.entry input {
+  flex: 1;
+  width: 0;
+  height: 40px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 18px/1 "Sofia Sans", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+.entry input::-webkit-inner-spin-button, .entry input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.entry input:focus { outline: none; }
+.entry:focus-within { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.entry:has([aria-invalid="true"]) { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.entry span { width: 37px; padding-right: 8px; color: var(--soft); font-size: 15px; text-align: right; }
+input[type="range"] { width: 100%; height: 30px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+fieldset { border: 0; }
+legend { margin-bottom: 5px; }
+.jumps { display: flex; flex-wrap: wrap; gap: 7px; }
+.jumps legend { float: left; width: 100%; margin-bottom: 0; }
+button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--field); }
+button:disabled { border-color: var(--line); color: var(--edge); cursor: not-allowed; }
+button.plain { align-self: flex-start; min-height: 0; padding: 2px 0; border: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+button.plain:hover { background: none; color: var(--soft); }
+#spin::before { content: ""; display: inline-block; margin-right: 7px; border-left: 9px solid currentColor; border-block: 6px solid transparent; }
+#spin[aria-pressed="true"]::before { width: 9px; height: 10px; margin-right: 7px; border: 0; background: currentColor; }
+.hint { color: var(--soft); font-size: 15px; line-height: 1.4; }
+.error { color: var(--error); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.error:empty { display: none; }
+
+.choice { display: grid; grid-template-columns: 1fr 1fr; }
+.choice legend { float: left; grid-column: 1 / -1; }
+.choice label { position: relative; cursor: pointer; }
+.choice label + label { margin-left: -1px; }
+.choice input { position: absolute; opacity: 0; }
+.choice label > span { display: block; padding: 7px 11px; border: 1px solid var(--edge); font-weight: 650; line-height: 1.2; }
+.choice label:first-of-type > span { border-radius: 3px 0 0 3px; }
+.choice label:last-of-type > span { border-radius: 0 3px 3px 0; }
+.choice small { display: block; font-size: 15px; font-weight: 400; }
+.choice input:checked + span { background: var(--ink); color: var(--field); }
+.choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Working and conventions ---------- */
+
+.below { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 34px 56px; margin-top: 34px; }
+.below h2, #view-validation h2 { margin-bottom: 13px; }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; }
+.working { display: grid; gap: 13px; padding-left: 22px; }
+.working li { color: var(--soft); }
+.working li > span { display: block; color: var(--ink); font-size: 18.5px; line-height: 1.55; }
+.below ul { display: grid; gap: 8px; padding-left: 18px; }
+#convention { display: block; width: 100%; max-width: 440px; height: 176px; margin-bottom: 10px; }
+
+/* Equations. A fraction is lined up by its numerator, which puts the bar level with a minus
+   sign however tall the denominator is. */
+.frac { display: inline-flex; flex-direction: column; margin: 0.14em 0.18em; font-size: 0.92em; line-height: 1.2; text-align: center; vertical-align: 0.74em; }
+.frac > span { padding: 0 0.2em 0.07em; }
+.frac > span + span { border-top: 1.5px solid; }
+.root { position: relative; display: inline-block; margin-block: 0.1em; line-height: 1.2; }
+.root svg { position: absolute; left: 0; top: 0.75px; width: 0.6em; height: calc(100% - 0.75px); overflow: visible; }
+.root path { stroke: currentcolor; }
+.root > span { display: inline-block; margin-left: 0.6em; padding: 0.06em 0.12em 0 0.08em; border-top: 1.5px solid; }
+.tall { font-size: 2.3em; font-weight: 180; line-height: 0; vertical-align: -0.15em; }
+.high { line-height: 0; vertical-align: 0.6em; }
+.keep { white-space: nowrap; }
+.frac, .root { white-space: normal; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Validation ---------- */
+
+#view-validation > p { max-width: 74ch; color: var(--soft); }
+#view-validation > .lead { margin-bottom: 10px; color: var(--ink); font-size: clamp(24px, 2.4vw, 32px); font-weight: 300; line-height: 1.2; }
+#cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 56px; margin-top: 32px; align-items: start; }
+#cases > section { display: grid; gap: 30px; }
+#view-validation #cases h2 { margin-bottom: -14px; }
+.case { padding-top: 12px; border-top: 1px solid var(--edge); }
+.case h3 { font-size: 19px; }
+.case p { margin-top: 5px; color: var(--soft); }
+.case button { margin-top: 12px; }
+table { width: 100%; margin-top: 10px; border-collapse: collapse; }
+caption { padding-bottom: 4px; text-align: left; }
+th, td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { font-weight: 600; }
+thead th { border-color: var(--edge); vertical-align: bottom; white-space: normal; line-height: 1.2; }
+th:first-child { text-align: left; }
+td:last-child, th:last-child { padding-right: 0; }
+.case ol { display: grid; gap: 7px; padding-left: 20px; margin-top: 8px; }
+summary { margin-top: 12px; font-weight: 650; cursor: pointer; }
+
+/* ---------- Creator credit ---------- */
+
+.creator { display: flex; align-items: center; gap: 20px 32px; padding: 34px var(--gutter); border-top: 1px solid var(--line); }
+.creator p { font-size: clamp(23px, 2.7vw, 36px); font-weight: 300; line-height: 1.2; }
+.portrait { position: relative; flex: none; width: 4em; aspect-ratio: 1; font: 700 31px/1 "DynaPuff", "Sofia Sans", sans-serif; }
+.portrait canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.portrait span { position: absolute; inset: 18%; display: grid; place-items: center; border-radius: 50%; background: var(--name-tip); color: #fff; }
+.name { white-space: nowrap; }
+
+/* ---------- Figures ---------- */
+
+svg text { fill: var(--ink); stroke: none; font: 14px "Sofia Sans", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; }
+svg .sym { font: italic 500 18px "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
+svg .sub { font-size: 12px; }
+svg .tick, svg .quiet { fill: var(--soft); }
+svg .title { font-size: 15px; font-weight: 500; }
+svg .strong { font-size: 16px; font-weight: 700; }
+svg .halo { paint-order: stroke; stroke: var(--field); stroke-width: 5px; stroke-linejoin: round; }
+
+svg line, svg path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg circle { stroke: var(--ink); stroke-width: 1.5; }
+svg .head { fill: var(--ink); stroke: none; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .grid.fine { stroke: var(--grid-fine); }
+svg .axis { stroke-width: 1.25; }
+svg .axis.inside { stroke-opacity: 0.55; }
+svg .circle { stroke-width: 2; }
+svg .ring { fill: none; stroke-width: 1.25; }
+svg .tick-mark { stroke: var(--soft); stroke-width: 1; }
+svg .dot { fill: var(--ink); stroke: var(--field); stroke-width: 1.5; }
+svg .given { stroke: var(--ink); stroke-dasharray: 5 4; }
+svg .principal-mark { stroke-width: 3; }
+svg .chain { stroke-width: 1.5; stroke-dasharray: 12 3 3 3; }
+svg .cross { stroke-width: 1; stroke-dasharray: 3 3; }
+svg .angle { stroke-width: 1.75; }
+svg .plane { stroke: var(--ink); stroke-width: 3; }
+svg .plane.head { fill: var(--ink); stroke: none; }
+svg .turn { stroke-width: 6; }
+
+svg .body { stroke: var(--ink); stroke-width: 1.5; }
+svg rect.body:not([fill]) { fill: var(--box); }
+svg .plane-edge { stroke-width: 6; }
+svg .x-face { stroke-width: 3; }
+svg .x-face.head { fill: var(--ink); stroke: none; }
+svg .y-face { stroke: var(--soft); stroke-width: 1.75; }
+svg .y-face.head { fill: var(--soft); stroke: none; }
+
+svg .balloon circle { fill: var(--field); stroke: var(--ink); stroke-width: 1.5; }
+svg .balloon text { font-size: 15px; font-weight: 700; }
+svg .balloon.given { stroke-dasharray: none; }
+svg .balloon.given circle { stroke: var(--soft); }
+svg .balloon.plane circle { fill: var(--ink); stroke: var(--field); stroke-width: 2.5; }
+svg .balloon.plane text { fill: var(--field); }
+svg .balloon.gauge circle { fill: var(--ink); stroke: var(--field); stroke-width: 2; }
+svg .balloon.gauge text { fill: var(--field); }
+svg .tag { fill: var(--ink); }
+svg .tag-text { fill: var(--field); font-weight: 700; }
+
+svg .ellipse { stroke: var(--ink); stroke-width: 2; }
+svg .unloaded { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-dasharray: 4 4; }
+svg .backing { fill: #f5f5f5; stroke: #000; stroke-width: 1.5; }
+svg .foil { stroke: #000; stroke-width: 1.2; }
+svg .solder { fill: #000; }
+
+/* Outlines in the background colour, a little wider than the line they sit under. */
+svg .casing { stroke: var(--field); stroke-width: 4.5; stroke-dasharray: none; stroke-opacity: 0.85; }
+svg .casing.plane, svg .casing.plane-edge { stroke-width: 7; }
+svg .casing.chain, svg .casing.unloaded { stroke-width: 3.5; stroke-opacity: 0.7; }
+svg .casing.cross { stroke-width: 3; stroke-opacity: 0.5; }
+svg .casing.head { fill: var(--field); stroke: var(--field); stroke-width: 3; }
+
+/* The drag handle is an ordinary element laid over the drawing, because browsers ignore
+   touch-action on shapes inside an SVG and would scroll the page instead. It pulses three
+   times after the page opens, to show that it can be moved. */
+.grab { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; cursor: grab; touch-action: none; }
+.grab:active { cursor: grabbing; }
+.grab::after { content: ""; position: absolute; inset: 9px; border: 2px solid var(--ink); border-radius: 50%; opacity: 0; animation: pulse 1.5s 1.9s ease-out 3; }
+@keyframes pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1080px), print {
+  header { grid-template: "title plate" auto "caption caption" auto "nav nav" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  h1 { font-size: 6.6vw; }
+  .caption { padding: 9px var(--gutter) 0; }
+  #plate-caption, #plate-reading { flex-basis: 260px; justify-content: flex-start; text-align: left; }
+  .bench { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 28px; }
+  .bench > form { grid-column: 1 / -1; }
+  .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  #rosette-form .fields { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .field { grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 15.5px; white-space: nowrap; }
+  .choice { max-width: 420px; }
+  .bench svg { height: 390px; }
+  .results { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .results > section:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .results > section:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .below, #cases { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  body { --gutter: 16px; }
+  header { grid-template: "plate" auto "title" auto "caption" auto "nav" auto / minmax(0, 1fr); }
+  #plate { height: 170px; -webkit-mask-image: none; mask-image: none; }
+  .brand { padding: 18px 16px 10px; }
+  h1 { font-size: 13.4vw; }
+  .caption { flex-wrap: wrap; justify-content: flex-start; padding: 0 16px 4px; }
+  #plate-caption, #plate-reading { flex-basis: 100%; }
+  #scale-bar { width: 96px; }
+  nav { justify-content: space-between; gap: 12px; padding-right: 16px; }
+  nav a { font-size: 17px; }
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .creator { flex-wrap: wrap; }
+  .portrait { font-size: 26px; }
+  .fields, #rosette-form .fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .field { grid-template-columns: minmax(0, 1fr) 124px; font-size: 17px; }
+  .bench svg { height: 370px; }
+  #element { height: 350px; }
+  #rosette-figure { height: 320px; }
+  button { min-height: 44px; }
+  .entry input { height: 44px; }
+  table { font-size: 15px; }
+  th, td { padding-right: 5px; }
+  /* The tick alone is enough here, but screen readers still get the word. */
+  td span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 420px) {
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .results > section { padding-inline: 0; border-left: 0; }
+  .results > section:nth-child(n + 2) { border-top: 1px solid var(--line); }
+  table { font-size: min(15px, 4.1vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grab::after, .rein { animation: none; }
+}
+
+/* ---------- Printing ---------- */
+
+/* Just before printing, app.js changes to the light field and marks the page with data-paper.
+   The pictures are drawn at these sizes and then shrink to fit the paper. */
+@media screen {
+  :root[data-paper] .bench svg { width: 430px; height: 400px; }
+  :root[data-paper] #plate { width: 920px; height: 260px; }
+}
+@media print {
+  @page { margin: 12mm; }
+  :root { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { --gutter: 0px; zoom: 0.8; }
+  .caption, .jumps, .screen, .grab, .check, button, input[type="range"], nav a:not([aria-current]), .choice label:not(:has(:checked)) { display: none; }
+
+  header { grid-template: "title plate" auto "nav nav" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .brand { padding: 0 20px 0 0; }
+  h1 { font-size: 56px; }
+  #plate { height: 116px; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
+  nav a[aria-current] { padding: 10px 0 8px; border: 0; font-size: 26px; }
+  main { padding: 16px 0 4px; }
+  .bench { row-gap: 18px; }
+  .bench svg { height: auto; }
+  .choice { display: flex; gap: 10px; }
+  .choice label > span { padding: 0; border: 0; }
+  .choice input:checked + span { background: none; color: inherit; }
+  .choice small { display: inline; margin-left: 8px; }
+  #view-validation > p { max-width: none; }
+
+  /* Plain blocks break across pages more cleanly than grids do. */
+  .below, .below ul, .working, #cases, #cases > section { display: block; }
+  .below section + section, #cases > section + section { margin-top: 20px; }
+  .working li > span { display: inline-block; margin-right: 34px; } /* short equations share a line */
+  .below ul { columns: 2; column-gap: 40px; }
+  .below li { margin-bottom: 6px; }
+  .case { margin-bottom: 26px; }
+  #view-validation #cases h2 { margin-bottom: 10px; }
+  h2, h3, .case > p { break-after: avoid; }
+  li, table, figure, .inputs, .results { break-inside: avoid; }
+  .creator { padding: 10px 0 0; break-inside: avoid; }
+  .portrait { font-size: 13px; }
+  .creator p { font-size: 16px; font-weight: 400; }
+}
