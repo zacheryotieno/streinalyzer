@@ -105,14 +105,15 @@ header {
   grid-template: "title plate" auto "nav caption" auto / minmax(0, 1fr) minmax(0, 1.5fr);
   border-bottom: 1px solid var(--line);
 }
-.brand { grid-area: title; align-self: center; padding: 20px 12px 18px var(--gutter); }
+.brand { grid-area: title; z-index: 1; align-self: center; padding: 20px 12px 18px var(--gutter); }
 .brand p { margin-top: 0.5em; font-size: clamp(18px, 1.6vw, 23px); font-weight: 400; line-height: 1.2; }
 
 /* The name. The letters of "rein" are dipped in one colour. Each is filled with a gradient that
    has a hard edge: the tip colour below, the letter's own colour above. The font reaches 0.235em
    below the line the letters stand on, so an edge at 0.365em makes the tips 0.13em tall. Beyond
-   the letters it is transparent, because the ends of a gradient can print as thin lines. */
-h1 { font: 700 clamp(56px, 5.6vw, 88px)/1.05 "DynaPuff", "Sofia Sans", sans-serif; white-space: nowrap; }
+   the letters it is transparent, because the ends of a gradient can print as thin lines. The name
+   is 6.5em wide, and its size is chosen to fit the left 40% of the header, inside the margin. */
+h1 { font: 700 clamp(56px, calc((40vw - var(--gutter) - 20px) / 6.55), 88px)/1.05 "DynaPuff", "Sofia Sans", sans-serif; white-space: nowrap; }
 .one { color: var(--name-one); }
 .two { color: var(--name-two); }
 .three { color: var(--name-three); }
